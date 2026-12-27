@@ -1,0 +1,11 @@
+.git
+.gitmodules
+.startos
+**/node_modules
+**/target
+**/dist
+**/.angular
+javascript
+ncc-cache
+docker-images
+*.s9pk
