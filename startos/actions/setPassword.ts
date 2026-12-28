@@ -3,10 +3,12 @@ import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 
+export const setPasswordName = i18n('Set Password')
+
 export const setPassword = sdk.Action.withoutInput(
   'set-password',
   async ({ effects }) => ({
-    name: i18n('Set Password'),
+    name: setPasswordName,
     description: i18n('Generate a new random password for the web interface.'),
     warning: (await storeJson.read((s) => s.passwordHash).const(effects))
       ? i18n(
@@ -36,7 +38,8 @@ export const setPassword = sdk.Action.withoutInput(
       version: '1',
       title: i18n('Your Password'),
       message: i18n(
-        'Save this password now: it cannot be shown again. If you lose it, run Set Password again to replace it.',
+        'Save this password now: it cannot be shown again. If you lose it, run ${action} again to replace it.',
+        { action: setPasswordName },
       ),
       result: {
         type: 'single',

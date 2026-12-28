@@ -11,8 +11,8 @@ const dict = {
   'Connecting to Bitcoin': 6,
   'Cannot connect to Bitcoin': 7,
   'Bitcoin Observatory is not responding': 8,
-  'In StartOS, open this service’s page and run Set Password.': 21,
-  'Turn it on with the Address Lookup action in StartOS.': 22,
+  'In StartOS, open this service’s page and run ${action}.': 21,
+  'Turn it on with the ${action} action in StartOS.': 22,
 
   // interfaces.ts
   'The live dashboard and 3D scene of your node': 9,
@@ -22,7 +22,7 @@ const dict = {
   'Generate a new random password for the web interface.': 11,
   'Replaces the current password and signs everyone out. Bitcoin Observatory restarts if it is running.': 12,
   'Your Password': 13,
-  'Save this password now: it cannot be shown again. If you lose it, run Set Password again to replace it.': 14,
+  'Save this password now: it cannot be shown again. If you lose it, run ${action} again to replace it.': 14,
 
   // init
   'Set the password you will use to open the web interface': 15,

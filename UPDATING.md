@@ -4,16 +4,17 @@ Bitcoin Observatory is the published image `ghcr.io/start9labs/bitcoin-observato
 
 ## Determining the upstream version
 
-The pin is `images.observatory.source.dockerTag` in `startos/manifest/index.ts`. The latest release is the newest `v*` tag on the upstream repo:
+Find the newest stable tag on the upstream repo:
 
 ```sh
-gh api repos/Start9Labs/bitcoin-observatory/tags --jq '.[].name' | grep '^v' | sort -V | tail -1
+gh api --paginate repos/Start9Labs/bitcoin-observatory/tags --jq '.[].name' \
+  | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1
 ```
 
-Confirm the image exists before bumping: `docker manifest inspect ghcr.io/start9labs/bitcoin-observatory:<version>`.
+Inspect `ghcr.io/start9labs/bitcoin-observatory:<version>` (without the `v`) with `docker buildx imagetools inspect`. Confirm both `linux/amd64` and `linux/arm64` and record the top-level index digest, not a platform digest.
 
 ## Applying the bump
 
-Set `dockerTag` to `ghcr.io/start9labs/bitcoin-observatory:<version>`, without the tag's `v`, and set `version` in `startos/versions/current.ts` to `<version>:0`.
+Update the tag and digest in `images.observatory.source.dockerTag` in `startos/manifest/index.ts` together, as `ghcr.io/start9labs/bitcoin-observatory:<version>@sha256:<digest>`. Set `version` in `startos/versions/current.ts` to `<version>:0`.
 
-The package relies on three things upstream can change: the `OBS_*` variables set in `startos/main.ts`, the `status` and `statusMessage` fields of `GET /api/health`, and `/observatory hash-password` reading the password from standard input. Check the upstream diff for each.
+Check the upstream diff for changes to the image entrypoint, the default web root (`/web`), the `OBS_*` variables set in `startos/main.ts`, the `status` and `statusMessage` fields of `GET /api/health`, and the `/observatory hash-password` command that reads from standard input.

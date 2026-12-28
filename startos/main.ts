@@ -13,6 +13,8 @@ import {
   electrumPort as fulcrumPort,
   mainHostId as fulcrumHostId,
 } from 'fulcrum-startos/startos/utils'
+import { addressLookupName } from './actions/addressLookup'
+import { setPasswordName } from './actions/setPassword'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
@@ -109,11 +111,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
           OBS_DATA_DIR: '/data/observatory',
           OBS_PASSWORD_HASH: passwordHash ?? undefined,
           OBS_PASSWORD_HELP: i18n(
-            'In StartOS, open this service’s page and run Set Password.',
+            'In StartOS, open this service’s page and run ${action}.',
+            { action: setPasswordName },
           ),
           OBS_ELECTRUM_ADDR: electrumAddress ?? undefined,
           OBS_ADDRESS_LOOKUP_HELP: i18n(
-            'Turn it on with the Address Lookup action in StartOS.',
+            'Turn it on with the ${action} action in StartOS.',
+            { action: addressLookupName },
           ),
           OBS_RPC_URL: rpcAddress ? `http://${rpcAddress}` : undefined,
           OBS_RPC_COOKIE_FILE: `/mnt/bitcoin/${rpcCookieName}`,

@@ -3,11 +3,12 @@ import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 
 const { InputSpec, Value } = sdk
+export const addressLookupName = i18n('Address Lookup')
 
 export const addressLookup = sdk.Action.withInput(
   'address-lookup',
   {
-    name: i18n('Address Lookup'),
+    name: addressLookupName,
     description: i18n(
       'Let the search box look up Bitcoin addresses, using an indexer on this server.',
     ),
