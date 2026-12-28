@@ -15,7 +15,7 @@ export const manifest = setupManifest({
     observatory: {
       source: {
         dockerTag:
-          'ghcr.io/start9labs/bitcoin-observatory:1.0.0@sha256:f4907ee6942c8ec29479778aacd37ad04c3cba20979b2a2bdadeb6116b15a77e',
+          'ghcr.io/start9labs/bitcoin-observatory:1.0.0@sha256:9a7d7944e876a8496a6750d8bd7851496d3bd53a2425b15f4772bcc8560fa069',
       },
       arch: ['x86_64', 'aarch64'],
     },
