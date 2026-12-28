@@ -13,7 +13,7 @@ export const enablePublicAccess = sdk.Action.withoutInput(
         'Show the dashboard without a password to anyone who can reach the web interface.',
       ),
       warning: i18n(
-        'Anyone who can reach the web interface, including other services on this server, will see the whole dashboard without a password. It shows this node’s version, its advertised addresses, and its peers and their addresses. Bitcoin Observatory restarts if it is running.',
+        'Anyone who can reach the web interface, including other services on this server, will see the whole dashboard without a password. It shows this node’s version, its advertised addresses, and its peers and their addresses. Start9 Bitcoin UI restarts if it is running.',
       ),
       allowedStatuses: 'any',
       group: null,
@@ -38,10 +38,10 @@ export const disablePublicAccess = sdk.Action.withoutInput(
       ),
       warning: store?.hasPassword
         ? i18n(
-            'The web interface asks for the password again. Bitcoin Observatory restarts if it is running.',
+            'The web interface asks for the password again. Start9 Bitcoin UI restarts if it is running.',
           )
         : i18n(
-            'No password is set, so Bitcoin Observatory stops until you run ${action}.',
+            'No password is set, so Start9 Bitcoin UI stops until you run ${action}.',
             { action: setPasswordName },
           ),
       allowedStatuses: 'any',

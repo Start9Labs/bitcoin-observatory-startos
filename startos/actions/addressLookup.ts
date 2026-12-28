@@ -12,7 +12,7 @@ export const enableAddressLookup = sdk.Action.withoutInput(
       'Let the search box look up Bitcoin addresses, using Fulcrum on this server.',
     ),
     warning: i18n(
-      'Fulcrum becomes a dependency: it has to be installed, running and synced. Bitcoin Observatory restarts if it is running.',
+      'Fulcrum becomes a dependency: it has to be installed, running and synced. Start9 Bitcoin UI restarts if it is running.',
     ),
     allowedStatuses: 'any',
     group: null,
@@ -33,7 +33,7 @@ export const disableAddressLookup = sdk.Action.withoutInput(
       'Address lookup is on: the search box looks up Bitcoin addresses using Fulcrum on this server.',
     ),
     warning: i18n(
-      'The search box stops looking up Bitcoin addresses, and Fulcrum is no longer needed. Bitcoin Observatory restarts if it is running.',
+      'The search box stops looking up Bitcoin addresses, and Fulcrum is no longer needed. Start9 Bitcoin UI restarts if it is running.',
     ),
     allowedStatuses: 'any',
     group: null,

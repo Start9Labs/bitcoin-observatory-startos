@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="icon.svg" alt="Bitcoin Observatory Logo" width="21%">
+  <img src="icon.svg" alt="Start9 Bitcoin UI Logo" width="21%">
 </p>
 
-# Bitcoin Observatory on StartOS
+# Start9 Bitcoin UI on StartOS
 
 > Everything not listed in this document should behave the same as upstream
-> Bitcoin Observatory. If a feature, setting, or behavior is not mentioned here,
+> Start9 Bitcoin UI. If a feature, setting, or behavior is not mentioned here,
 > the upstream documentation is accurate and fully applicable — see the
 > Documentation section of `instructions.md` for links.
 
-[Bitcoin Observatory](https://github.com/Start9Labs/bitcoin-observatory) shows a Bitcoin node as a live dashboard and a 3D scene. It only reads the node. This package runs the upstream image unmodified and adds what the image cannot do for itself: an action that generates the password and keeps only its hash, the connection to the Bitcoin node on the same server and its RPC cookie, an optional dependency on Fulcrum for looking up addresses, a switch for public mode, and health checks.
+[Start9 Bitcoin UI](https://github.com/Start9Labs/start9-bitcoin-ui) shows a Bitcoin node as a live dashboard and a 3D scene. It only reads the node. This package runs the upstream image unmodified and adds what the image cannot do for itself: an action that generates the password and keeps only its hash, the connection to the Bitcoin node on the same server and its RPC cookie, an optional dependency on Fulcrum for looking up addresses, a switch for public mode, and health checks.
 
-- **Upstream repo:** <https://github.com/Start9Labs/bitcoin-observatory>
-- **Wrapper repo:** <https://github.com/Start9Labs/bitcoin-observatory-startos>
+- **Upstream repo:** <https://github.com/Start9Labs/start9-bitcoin-ui>
+- **Wrapper repo:** <https://github.com/Start9Labs/start9-bitcoin-ui-startos>
 
 ---
 
@@ -39,14 +39,14 @@ One upstream image, unmodified, running its own entrypoint.
 
 | Property      | Value                                                  |
 | ------------- | ------------------------------------------------------ |
-| Image         | `ghcr.io/start9labs/bitcoin-observatory`               |
+| Image         | `ghcr.io/start9labs/start9-bitcoin-ui`                 |
 | Architectures | x86_64, aarch64                                        |
 | Entrypoint    | Upstream's, via `sdk.useEntrypoint()`; nothing changed |
 
-| Subcontainer    | Purpose                                                             |
-| --------------- | ------------------------------------------------------------------- |
-| `observatory`   | The server                                                          |
-| `hash-password` | Temporary: **Set Password** runs `/observatory hash-password` in it |
+| Subcontainer    | Purpose                                                            |
+| --------------- | ------------------------------------------------------------------ |
+| `bitcoin-ui`    | The server                                                         |
+| `hash-password` | Temporary: **Set Password** runs `/bitcoin-ui hash-password` in it |
 
 The image holds no shell, so `start-cli package attach` has none to open.
 
@@ -54,11 +54,11 @@ The image holds no shell, so `start-cli package attach` has none to open.
 
 The package has two volumes, and reads one that belongs to Bitcoin.
 
-| Volume             | Mounted at     | Holds                                                                                                                                                                                                  |
-| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `main`             | `/data`        | The application's data, in `observatory/`: `history.json`, the last day of charted samples, and `chain/`, a cache of block times and transaction counts. The key that signs login sessions is here too |
-| `startos`          | not mounted    | `store.json`, the hash of the web interface password, and whether address lookup and public access are on                                                                                              |
-| Bitcoin's `public` | `/mnt/bitcoin` | Read-only: the RPC cookie Bitcoin publishes for the services that depend on it. Bitcoin's own data stays out                                                                                           |
+| Volume             | Mounted at     | Holds                                                                                                                                                                               |
+| ------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main`             | `/data`        | The application's data: `history.json`, the last day of charted samples, and `chain/`, a cache of block times and transaction counts. The key that signs login sessions is here too |
+| `startos`          | not mounted    | `store.json`, the hash of the web interface password, and whether address lookup and public access are on                                                                           |
+| Bitcoin's `public` | `/mnt/bitcoin` | Read-only: the RPC cookie Bitcoin publishes for the services that depend on it. Bitcoin's own data stays out                                                                        |
 
 ## File Models
 
@@ -71,18 +71,17 @@ The package keeps one file of its own.
 
 The server itself reads no configuration file. The package sets these environment variables on every start; what each one means is in the Configuration section of the upstream README.
 
-| Variable                  | Value                                                                                                                               |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `OBS_LISTEN`              | Port 8080 on every address, IPv4 and IPv6                                                                                           |
-| `OBS_DATA_DIR`            | `/data/observatory`                                                                                                                 |
-| `OBS_PUBLIC`              | `true` while public access is on. Not set otherwise                                                                                 |
-| `OBS_TRUSTED_PROXY`       | The address StartOS's proxy connects from, while public access is on, so that each visitor is limited separately. Not set otherwise |
-| `OBS_PASSWORD_HASH`       | `passwordHash` from `store.json`. Not set while there is none                                                                       |
-| `OBS_PASSWORD_HELP`       | A sentence pointing at **Set Password**, in the server's language                                                                   |
-| `OBS_ELECTRUM_ADDR`       | Fulcrum's address on this server. Not set while address lookup is off or Fulcrum is not installed                                   |
-| `OBS_ADDRESS_LOOKUP_HELP` | Localized guidance to enable address lookup or check that Fulcrum is installed and running                                          |
-| `OBS_RPC_URL`             | Bitcoin's RPC address on this server. Not set while Bitcoin has no address to give                                                  |
-| `OBS_RPC_COOKIE_FILE`     | The RPC cookie in `/mnt/bitcoin`                                                                                                    |
+| Variable                         | Value                                                                                                                               |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `BITCOIN_UI_LISTEN`              | Port 8080 on every address, IPv4 and IPv6                                                                                           |
+| `BITCOIN_UI_PUBLIC`              | `true` while public access is on. Not set otherwise                                                                                 |
+| `BITCOIN_UI_TRUSTED_PROXY`       | The address StartOS's proxy connects from, while public access is on, so that each visitor is limited separately. Not set otherwise |
+| `BITCOIN_UI_PASSWORD_HASH`       | `passwordHash` from `store.json`. Not set while there is none                                                                       |
+| `BITCOIN_UI_PASSWORD_HELP`       | A sentence pointing at **Set Password**, in the server's language                                                                   |
+| `BITCOIN_UI_ELECTRUM_ADDR`       | Fulcrum's address on this server. Not set while address lookup is off or Fulcrum is not installed                                   |
+| `BITCOIN_UI_ADDRESS_LOOKUP_HELP` | Localized guidance to enable address lookup or check that Fulcrum is installed and running                                          |
+| `BITCOIN_UI_RPC_URL`             | Bitcoin's RPC address on this server. Not set while Bitcoin has no address to give                                                  |
+| `BITCOIN_UI_RPC_COOKIE_FILE`     | The RPC cookie in `/mnt/bitcoin`                                                                                                    |
 
 The service restarts by itself when a value in `store.json` changes, and when the address of Bitcoin or, with address lookup on, of Fulcrum does, as when one is installed or removed.
 
@@ -115,7 +114,7 @@ With public access on there is no login at all, for visitors and other services 
 
 There is no setup wizard and no default password. A fresh install asks the user to run **Set Password**, and does not start until they have. Turning on public access instead also lets it start, since no password is then needed.
 
-The first connection to Bitcoin fills the cache in `observatory/chain/` from Bitcoin, in the background.
+The first connection to Bitcoin fills the cache in `chain/` from Bitcoin, in the background.
 
 ## Actions
 
@@ -135,16 +134,16 @@ One task.
 
 Two checks.
 
-- **Web Interface** (`observatory`): the application is listening on its port. A failure that lasts beyond the first seconds means the process is not staying up; read the service logs.
+- **Web Interface** (`bitcoin-ui`): the application is listening on its port. A failure that lasts beyond the first seconds means the process is not staying up; read the service logs.
 - **Bitcoin Connection** (`bitcoin`): what the application reports about the node, from its own `/api/health`, once the web interface is up. The message is the application's, or Bitcoin's own startup text.
   - _Starting_: the node is absent, starting or warming up. It clears by itself when Bitcoin is ready.
-  - _Failure_: the node is there but cannot be used, or the application is not answering. Check that Bitcoin is running and healthy, then restart this service. "Update Bitcoin so Bitcoin Observatory can connect to it" means the installed Bitcoin is too old.
+  - _Failure_: the node is there but cannot be used, or the application is not answering. Check that Bitcoin is running and healthy, then restart this service. "Update Bitcoin so Start9 Bitcoin UI can connect to it" means the installed Bitcoin is too old.
 
 A node that is still syncing is a success.
 
 ## Backups and Restore
 
-Both volumes are copied, `startos` whole and `main` without `observatory/chain/`. That cache is left out because the application rebuilds it from Bitcoin.
+Both volumes are copied, `startos` whole and `main` without `chain/`. That cache is left out because the application rebuilds it from Bitcoin.
 
 A restored service keeps its password, its address lookup and public access settings, and its charted history. A service backed up with public access on is public again once restored. It needs Bitcoin installed, and Fulcrum if address lookup is on, and refills the chain cache in the background.
 
@@ -158,26 +157,25 @@ A restored service keeps its password, its address lookup and public access sett
 ## Quick Reference for AI Consumers
 
 ```yaml
-package_id: bitcoin-observatory
-image: ghcr.io/start9labs/bitcoin-observatory
+package_id: start9-bitcoin-ui
+image: ghcr.io/start9labs/start9-bitcoin-ui
 architectures: [x86_64, aarch64]
-subcontainers: [observatory, hash-password]
+subcontainers: [bitcoin-ui, hash-password]
 volumes:
   main: /data
   startos: not mounted
 file_models:
   - store.json
 startos_managed_env_vars:
-  - OBS_LISTEN
-  - OBS_DATA_DIR
-  - OBS_PUBLIC
-  - OBS_TRUSTED_PROXY
-  - OBS_PASSWORD_HASH
-  - OBS_PASSWORD_HELP
-  - OBS_ELECTRUM_ADDR
-  - OBS_ADDRESS_LOOKUP_HELP
-  - OBS_RPC_URL
-  - OBS_RPC_COOKIE_FILE
+  - BITCOIN_UI_LISTEN
+  - BITCOIN_UI_PUBLIC
+  - BITCOIN_UI_TRUSTED_PROXY
+  - BITCOIN_UI_PASSWORD_HASH
+  - BITCOIN_UI_PASSWORD_HELP
+  - BITCOIN_UI_ELECTRUM_ADDR
+  - BITCOIN_UI_ADDRESS_LOOKUP_HELP
+  - BITCOIN_UI_RPC_URL
+  - BITCOIN_UI_RPC_COOKIE_FILE
 dependencies: [bitcoind, fulcrum (optional)]
 interfaces:
   ui: { type: ui, port: 8080 }
@@ -190,6 +188,6 @@ actions:
 tasks:
   - { action: set-password, severity: critical }
 health_checks:
-  - observatory
+  - bitcoin-ui
   - bitcoin
 ```

@@ -6,5 +6,5 @@ Develop it inside a StartOS packaging workspace created by `start-cli s9pk init-
 which provides the packaging guide and agent context one level up. If you're reading this in a
 bare clone with no workspace, the full guide is at <https://docs.start9.com/packaging>.
 
-- **The application is not here.** A change to the dashboard, the scene or the server goes to `Start9Labs/bitcoin-observatory`, and reaches this package as an image bump.
+- **The application is not here.** A change to the dashboard, the scene or the server goes to `Start9Labs/start9-bitcoin-ui`, and reaches this package as an image bump.
 - **The application never names StartOS.** Keep StartOS-specific guidance in the wrapper.
