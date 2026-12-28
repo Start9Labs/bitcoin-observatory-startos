@@ -71,17 +71,18 @@ The package keeps one file of its own.
 
 The server itself reads no configuration file. The package sets these environment variables on every start; what each one means is in the Configuration section of the upstream README.
 
-| Variable                  | Value                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `OBS_LISTEN`              | Port 8080 on every address, IPv4 and IPv6                                                         |
-| `OBS_DATA_DIR`            | `/data/observatory`                                                                               |
-| `OBS_PUBLIC`              | `true` while public access is on. Not set otherwise                                               |
-| `OBS_PASSWORD_HASH`       | `passwordHash` from `store.json`. Not set while there is none                                     |
-| `OBS_PASSWORD_HELP`       | A sentence pointing at **Set Password**, in the server's language                                 |
-| `OBS_ELECTRUM_ADDR`       | Fulcrum's address on this server. Not set while address lookup is off or Fulcrum is not installed |
-| `OBS_ADDRESS_LOOKUP_HELP` | A sentence pointing at **Address Lookup**, in the server's language                               |
-| `OBS_RPC_URL`             | Bitcoin's RPC address on this server. Not set while Bitcoin has no address to give                |
-| `OBS_RPC_COOKIE_FILE`     | The RPC cookie in `/mnt/bitcoin`                                                                  |
+| Variable                  | Value                                                                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `OBS_LISTEN`              | Port 8080 on every address, IPv4 and IPv6                                                                                           |
+| `OBS_DATA_DIR`            | `/data/observatory`                                                                                                                 |
+| `OBS_PUBLIC`              | `true` while public access is on. Not set otherwise                                                                                 |
+| `OBS_TRUSTED_PROXY`       | The address StartOS's proxy connects from, while public access is on, so that each visitor is limited separately. Not set otherwise |
+| `OBS_PASSWORD_HASH`       | `passwordHash` from `store.json`. Not set while there is none                                                                       |
+| `OBS_PASSWORD_HELP`       | A sentence pointing at **Set Password**, in the server's language                                                                   |
+| `OBS_ELECTRUM_ADDR`       | Fulcrum's address on this server. Not set while address lookup is off or Fulcrum is not installed                                   |
+| `OBS_ADDRESS_LOOKUP_HELP` | A sentence pointing at **Address Lookup**, in the server's language                                                                 |
+| `OBS_RPC_URL`             | Bitcoin's RPC address on this server. Not set while Bitcoin has no address to give                                                  |
+| `OBS_RPC_COOKIE_FILE`     | The RPC cookie in `/mnt/bitcoin`                                                                                                    |
 
 The service restarts by itself when a value in `store.json` changes, and when the address of Bitcoin or, with address lookup on, of Fulcrum does, as when one is installed or removed.
 
@@ -170,6 +171,7 @@ startos_managed_env_vars:
   - OBS_LISTEN
   - OBS_DATA_DIR
   - OBS_PUBLIC
+  - OBS_TRUSTED_PROXY
   - OBS_PASSWORD_HASH
   - OBS_PASSWORD_HELP
   - OBS_ELECTRUM_ADDR

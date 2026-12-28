@@ -95,6 +95,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
           OBS_LISTEN: `[::]:${uiPort}`,
           OBS_DATA_DIR: '/data/observatory',
           OBS_PUBLIC: publicAccess ? 'true' : undefined,
+          OBS_TRUSTED_PROXY: publicAccess
+            ? await sdk.getOsIp(effects)
+            : undefined,
           OBS_PASSWORD_HASH: passwordHash ?? undefined,
           OBS_PASSWORD_HELP: i18n(
             'In StartOS, open this service’s page and run ${action}.',
