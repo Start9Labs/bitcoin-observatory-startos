@@ -112,7 +112,7 @@ With public access on there is no login at all, for visitors and other services 
 
 ## Installation and First-Run Flow
 
-There is no setup wizard and no default password. A fresh install asks the user to run **Set Password**, and does not start until they have. Turning on public access instead also lets it start, since no password is then needed.
+There is no setup wizard and no default password. A fresh install asks the user to run **Set Password**, and does not start until they have. Turning on public access instead also lets it start, since no password is then needed. It also suggests **Enable Address Lookup**, which can be ignored.
 
 The first connection to Bitcoin fills the cache in `chain/` from Bitcoin, in the background.
 
@@ -126,9 +126,10 @@ Actions work while the service is started or stopped. A settings change restarts
 
 ## Tasks
 
-One task.
+Two tasks.
 
 - **Set Password**, critical: raised whenever `store.json` holds no password hash and public access is off, which is the case after a fresh install. The service cannot start until it is cleared, by running the action or by turning on public access. It comes back if the hash is removed, or if public access is turned off before a password was ever set. A restored service has the settings it was backed up with, so it is asked only if it was before.
+- **Enable Address Lookup**, optional: raised once, on a fresh install, to tell the user that the feature exists and that it needs Fulcrum. It never holds up the service. Running the action clears it, as does address lookup being turned on in any other way, and the user can dismiss it. It does not come back after that, nor after an update, a restore or a restart, even if address lookup is turned off again.
 
 ## Health Checks
 
@@ -187,6 +188,7 @@ actions:
   - disable-public-access
 tasks:
   - { action: set-password, severity: critical }
+  - { action: enable-address-lookup, severity: optional }
 health_checks:
   - bitcoin-ui
   - bitcoin

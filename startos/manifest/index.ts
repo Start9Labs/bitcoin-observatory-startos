@@ -15,7 +15,7 @@ export const manifest = setupManifest({
     'bitcoin-ui': {
       source: {
         dockerTag:
-          'ghcr.io/start9labs/start9-bitcoin-ui:1.0.0@sha256:c9d82ea6a288061b1dd146abfa807900b56921fa9a52c8e0c926f8d540b1aa8a',
+          'ghcr.io/start9labs/start9-bitcoin-ui:1.0.1@sha256:75b8c2380837f9f8aed26c673b70e555b97b62e22b4087a13179637fe36f4310',
       },
       arch: ['x86_64', 'aarch64'],
     },

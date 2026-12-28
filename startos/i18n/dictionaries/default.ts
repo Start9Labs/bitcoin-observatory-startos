@@ -28,6 +28,7 @@ const dict = {
 
   // init
   'Set the password you will use to open the web interface': 15,
+  'Let the search box look up the balance and history of any Bitcoin address. This requires Fulcrum, installed and synced on this server.': 33,
 
   // actions/addressLookup.ts
   'Enable Address Lookup': 16,
