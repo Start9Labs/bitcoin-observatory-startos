@@ -13,7 +13,6 @@ import {
   electrumPort as fulcrumPort,
   mainHostId as fulcrumHostId,
 } from 'fulcrum-startos/startos/utils'
-import type { Health } from '../app/scene/src/api'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
@@ -104,13 +103,18 @@ export const main = sdk.setupMain(async ({ effects }) => {
         'observatory',
       ),
       exec: {
-        command: ['/observatory'],
+        command: sdk.useEntrypoint(),
         env: {
           OBS_LISTEN: `[::]:${uiPort}`,
           OBS_DATA_DIR: '/data/observatory',
-          OBS_WEB_DIR: '/web',
           OBS_PASSWORD_HASH: passwordHash ?? undefined,
+          OBS_PASSWORD_HELP: i18n(
+            'In StartOS, open this service’s page and run Set Password.',
+          ),
           OBS_ELECTRUM_ADDR: electrumAddress ?? undefined,
+          OBS_ADDRESS_LOOKUP_HELP: i18n(
+            'Turn it on with the Address Lookup action in StartOS.',
+          ),
           OBS_RPC_URL: rpcAddress ? `http://${rpcAddress}` : undefined,
           OBS_RPC_COOKIE_FILE: `/mnt/bitcoin/${rpcCookieName}`,
         },
@@ -133,10 +137,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
           failure: 5_000,
         }),
         fn: async (signal) => {
-          const health: Health | null = await fetch(
-            `http://127.0.0.1:${uiPort}/api/health`,
-            { signal: AbortSignal.any([signal, AbortSignal.timeout(5_000)]) },
-          )
+          const health: {
+            status: 'connecting' | 'ok' | 'error'
+            statusMessage: string | null
+          } | null = await fetch(`http://127.0.0.1:${uiPort}/api/health`, {
+            signal: AbortSignal.any([signal, AbortSignal.timeout(5_000)]),
+          })
             .then((r) => r.json())
             .catch(() => null)
           switch (health?.status) {

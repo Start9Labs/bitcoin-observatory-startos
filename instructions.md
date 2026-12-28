@@ -2,7 +2,7 @@
 
 ## Documentation
 
-- [How Bitcoin Observatory works](https://github.com/Start9Labs/bitcoin-observatory-startos/blob/master/app/ARCHITECTURE.md) — what it reads from your node, and the API behind the page.
+- [How Bitcoin Observatory works](https://github.com/Start9Labs/bitcoin-observatory/blob/master/ARCHITECTURE.md) — what it reads from your node, and the API behind the page.
 
 ## What you get on StartOS
 

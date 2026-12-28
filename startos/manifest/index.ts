@@ -6,14 +6,16 @@ export const manifest = setupManifest({
   title: 'Bitcoin Observatory',
   license: 'MIT',
   packageRepo: 'https://github.com/Start9Labs/bitcoin-observatory-startos',
-  upstreamRepo: 'https://github.com/Start9Labs/bitcoin-observatory-startos',
+  upstreamRepo: 'https://github.com/Start9Labs/bitcoin-observatory',
   marketingUrl: 'https://start9.com/',
   donationUrl: null,
   description: { short, long },
   volumes: ['main', 'startos'],
   images: {
     observatory: {
-      source: { dockerBuild: {} },
+      source: {
+        dockerTag: 'ghcr.io/start9labs/bitcoin-observatory:1.0.0',
+      },
       arch: ['x86_64', 'aarch64'],
     },
   },

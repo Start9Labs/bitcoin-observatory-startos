@@ -11,6 +11,8 @@ const dict = {
   'Connecting to Bitcoin': 6,
   'Cannot connect to Bitcoin': 7,
   'Bitcoin Observatory is not responding': 8,
+  'In StartOS, open this service’s page and run Set Password.': 21,
+  'Turn it on with the Address Lookup action in StartOS.': 22,
 
   // interfaces.ts
   'The live dashboard and 3D scene of your node': 9,

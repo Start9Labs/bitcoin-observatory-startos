@@ -23,6 +23,8 @@ export default {
     18: 'Indexador',
     19: 'El indexador que se consulta. Debe estar instalado, en marcha y sincronizado.',
     20: 'Desactivado',
+    21: 'En StartOS, abre la página de este servicio y ejecuta Establecer contraseña.',
+    22: 'Actívala con la acción Consulta de direcciones en StartOS.',
   },
   de_DE: {
     0: 'Weboberfläche',
@@ -46,6 +48,8 @@ export default {
     18: 'Indexer',
     19: 'Der Indexer, der befragt wird. Er muss installiert, gestartet und synchronisiert sein.',
     20: 'Aus',
+    21: 'Öffnen Sie in StartOS die Seite dieses Dienstes und führen Sie „Passwort festlegen“ aus.',
+    22: 'Schalten Sie sie mit der Aktion „Adresssuche“ in StartOS ein.',
   },
   pl_PL: {
     0: 'Interfejs webowy',
@@ -69,6 +73,8 @@ export default {
     18: 'Indekser',
     19: 'Indekser, do którego trafiają zapytania. Musi być zainstalowany, uruchomiony i zsynchronizowany.',
     20: 'Wyłączone',
+    21: 'W StartOS otwórz stronę tej usługi i uruchom Ustaw hasło.',
+    22: 'Włącz je akcją Wyszukiwanie adresów w StartOS.',
   },
   fr_FR: {
     0: 'Interface web',
@@ -92,5 +98,7 @@ export default {
     18: 'Indexeur',
     19: 'L’indexeur à interroger. Il doit être installé, démarré et synchronisé.',
     20: 'Désactivé',
+    21: 'Dans StartOS, ouvrez la page de ce service et lancez Définir le mot de passe.',
+    22: 'Activez-la avec l’action Recherche d’adresses dans StartOS.',
   },
 } satisfies Record<string, LangDict>

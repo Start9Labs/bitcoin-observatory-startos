@@ -1,34 +1,19 @@
 # Updating the upstream version
 
-There is no separate upstream. Bitcoin Observatory's source is `app/` in this repository, and its version is the part before the colon in `version`, in `startos/versions/current.ts`. The build also pins two base images in the root `Dockerfile`.
+Bitcoin Observatory is the published image `ghcr.io/start9labs/bitcoin-observatory`, built by the upstream repo's CI. Pushing a `v<version>` tag there publishes `:<version>`; `:latest` follows upstream `master` and is never pinned.
 
 ## Determining the upstream version
 
-### The application
-
-The released version is the newest `v*` tag of this repository. A change under `app/` since that tag is a new version:
+The pin is `images.observatory.source.dockerTag` in `startos/manifest/index.ts`. The latest release is the newest `v*` tag on the upstream repo:
 
 ```sh
-git log --oneline "$(git describe --tags --abbrev=0)"..HEAD -- app
+gh api repos/Start9Labs/bitcoin-observatory/tags --jq '.[].name' | grep '^v' | sort -V | tail -1
 ```
 
-### Base images
-
-`node` builds the web app and `rust` builds the server; neither is in the finished image. Take the newest Node release line with long-term support, and the newest stable Rust, both on Debian slim:
-
-- Node: <https://hub.docker.com/_/node/tags?name=trixie-slim>
-- Rust: <https://hub.docker.com/_/rust/tags?name=slim-trixie>
+Confirm the image exists before bumping: `docker manifest inspect ghcr.io/start9labs/bitcoin-observatory:<version>`.
 
 ## Applying the bump
 
-### The application
+Set `dockerTag` to `ghcr.io/start9labs/bitcoin-observatory:<version>`, without the tag's `v`, and set `version` in `startos/versions/current.ts` to `<version>:0`.
 
-Set `version` in `startos/versions/current.ts` to `<version>:0`. Merging to `master` tags and releases it.
-
-### Base images
-
-Each `FROM` pins a tag and its digest, and the two change together. Read the digest of a tag with:
-
-```sh
-docker buildx imagetools inspect docker.io/library/node:<tag>
-```
+The package relies on three things upstream can change: the `OBS_*` variables set in `startos/main.ts`, the `status` and `statusMessage` fields of `GET /api/health`, and `/observatory hash-password` reading the password from standard input. Check the upstream diff for each.

@@ -4,11 +4,15 @@
 
 # Bitcoin Observatory on StartOS
 
-> Bitcoin Observatory is written by Start9 for StartOS, in this repository, so there is no separate
-> upstream to differ from. How the application itself works, and the HTTP API it serves, is in
-> `app/ARCHITECTURE.md`; this document covers how StartOS runs it.
+> Everything not listed in this document should behave the same as upstream
+> Bitcoin Observatory. If a feature, setting, or behavior is not mentioned here,
+> the upstream documentation is accurate and fully applicable — see the
+> Documentation section of `instructions.md` for links.
 
-Bitcoin Observatory shows the Bitcoin node on the same server as a live dashboard and a 3D scene. It reads the node over JSON-RPC and never writes to it. With **Address Lookup** on, it also reads an indexer, Electrs or Fulcrum, to look up Bitcoin addresses.
+[Bitcoin Observatory](https://github.com/Start9Labs/bitcoin-observatory) shows a Bitcoin node as a live dashboard and a 3D scene. It only reads the node. This package runs the upstream image unmodified and adds what the image cannot do for itself: an action that generates the password and keeps only its hash, the connection to the Bitcoin node on the same server and its RPC cookie, an optional dependency on an indexer for looking up addresses, and health checks.
+
+- **Upstream repo:** <https://github.com/Start9Labs/bitcoin-observatory>
+- **Wrapper repo:** <https://github.com/Start9Labs/bitcoin-observatory-startos>
 
 ---
 
@@ -31,9 +35,20 @@ Bitcoin Observatory shows the Bitcoin node on the same server as a live dashboar
 
 ## Image and Container Runtime
 
-One image, built by the root `Dockerfile` from the source in `app/`, for x86_64 and aarch64. It holds a static server binary at `/observatory` and the built web app at `/web`, and nothing else: there is no shell for `start-cli package attach` to open.
+One upstream image, unmodified, running its own entrypoint.
 
-The service runs in one subcontainer, `observatory`, whose command is `/observatory`. **Set Password** also runs `/observatory hash-password` in a temporary one, `hash-password`.
+| Property      | Value                                                  |
+| ------------- | ------------------------------------------------------ |
+| Image         | `ghcr.io/start9labs/bitcoin-observatory`               |
+| Architectures | x86_64, aarch64                                        |
+| Entrypoint    | Upstream's, via `sdk.useEntrypoint()`; nothing changed |
+
+| Subcontainer    | Purpose                                                             |
+| --------------- | ------------------------------------------------------------------- |
+| `observatory`   | The server                                                          |
+| `hash-password` | Temporary: **Set Password** runs `/observatory hash-password` in it |
+
+The image holds no shell, so `start-cli package attach` has none to open.
 
 ## Volume and Data Layout
 
@@ -47,23 +62,24 @@ The package has two volumes, and reads one that belongs to Bitcoin.
 
 ## File Models
 
-The package keeps one file of its own, and the application has no configuration file.
+The package keeps one file of its own.
 
 - **`store.json`** (JSON, `startos` volume) holds two values. A hand edit to either survives, and the service restarts to follow it.
   - `addressIndexer` is `off`, `electrs` or `fulcrum`: the choice made in **Address Lookup**, and `off` until one is made.
   - `passwordHash` is the Argon2id hash of the web interface password. The password itself is stored nowhere. Only **Set Password** writes it. Removing the value brings back the **Set Password** task, which stops the service until it is done.
 
-The application is configured by environment variables, set on every start:
+The server itself reads no configuration file. The package sets these environment variables on every start; what each one means is in the Configuration section of the upstream README.
 
-| Variable              | Value                                                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `OBS_LISTEN`          | The address and port of the web interface                                                                                 |
-| `OBS_DATA_DIR`        | `/data/observatory`                                                                                                       |
-| `OBS_WEB_DIR`         | `/web`                                                                                                                    |
-| `OBS_PASSWORD_HASH`   | `passwordHash` from `store.json`. Not set while there is none                                                             |
-| `OBS_ELECTRUM_ADDR`   | The chosen indexer's Electrum address on this server. Not set while Address Lookup is off or the indexer is not installed |
-| `OBS_RPC_URL`         | Bitcoin's RPC address on this server. Not set while Bitcoin has no address to give                                        |
-| `OBS_RPC_COOKIE_FILE` | The RPC cookie in `/mnt/bitcoin`                                                                                          |
+| Variable                  | Value                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `OBS_LISTEN`              | Port 8080 on every address, IPv4 and IPv6                                                                        |
+| `OBS_DATA_DIR`            | `/data/observatory`                                                                                              |
+| `OBS_PASSWORD_HASH`       | `passwordHash` from `store.json`. Not set while there is none                                                    |
+| `OBS_PASSWORD_HELP`       | A sentence pointing at **Set Password**, in the server's language                                                |
+| `OBS_ELECTRUM_ADDR`       | The chosen indexer's address on this server. Not set while Address Lookup is off or the indexer is not installed |
+| `OBS_ADDRESS_LOOKUP_HELP` | A sentence pointing at **Address Lookup**, in the server's language                                              |
+| `OBS_RPC_URL`             | Bitcoin's RPC address on this server. Not set while Bitcoin has no address to give                               |
+| `OBS_RPC_COOKIE_FILE`     | The RPC cookie in `/mnt/bitcoin`                                                                                 |
 
 The service restarts by itself when either value in `store.json` changes, and when the address of Bitcoin or of the chosen indexer does, as when one is installed or removed.
 
@@ -76,7 +92,7 @@ Bitcoin is always required. One indexer is too while Address Lookup names it, an
 
 A missing, stopped or syncing indexer only stops address lookups, and the search box says why. Everything else on the page keeps working.
 
-To look up an address, the application sends the indexer the hash of the address's script over the Electrum protocol and reads back its balance and history. It sends no transactions. Nothing leaves the server.
+Lookups go from the application to the indexer over the server's internal network, and nowhere else.
 
 Without Bitcoin installed, the web interface still runs and the **Bitcoin Connection** check says what is missing. With a Bitcoin too old to have the `public` volume, the web interface does not run at all, and **Bitcoin Connection** asks for Bitcoin to be updated; the service starts normally once it is.
 
@@ -88,11 +104,7 @@ One interface, serving the web app and its API on the same port.
 | ------------- | ---- | ---- | ---- | -------- | ------------------------------------------ |
 | Web Interface | `ui` | `ui` | 8080 | HTTP     | The dashboard, the 3D scene and `/api/...` |
 
-The application has its own login: a password, with no username. It refuses every `/api/` request that does not carry a session, wherever it comes from, other services on the server included. The exceptions are logging in and out, `/api/session`, which says whether the visitor is logged in, and `/api/health`, which gives the state of the connection to Bitcoin. The files of the web app load without a login and hold no data from the node.
-
-A session lasts 30 days and survives a restart. Changing the password ends every session. After five wrong passwords in a row, further attempts, right ones included, are refused until some time has passed.
-
-The page holds one long-lived connection open to `/api/stream` for live updates.
+Upstream's own login gates the page: a password, with no username. StartOS adds no login of its own in front of it, and other services on the server are asked for the password like anyone else. `/api/health`, which the **Bitcoin Connection** check reads, needs none.
 
 ## Installation and First-Run Flow
 
@@ -132,7 +144,8 @@ A restored service keeps its password, its Address Lookup choice and its charted
 
 ## Limitations and Differences
 
-1. There is one password, shared by everyone who uses the page. It cannot be split into separate users, and the user cannot choose it.
+1. The password is always a random one. Upstream accepts any password; here the user cannot choose it.
+2. The node is the Bitcoin service on the same server, and the indexer is Electrs or Fulcrum on the same server. Neither can be pointed elsewhere, and upstream's RPC username and password settings are not available.
 
 ---
 
@@ -140,9 +153,9 @@ A restored service keeps its password, its Address Lookup choice and its charted
 
 ```yaml
 package_id: bitcoin-observatory
-image: built from this repository's Dockerfile
+image: ghcr.io/start9labs/bitcoin-observatory
 architectures: [x86_64, aarch64]
-subcontainers: [observatory]
+subcontainers: [observatory, hash-password]
 volumes:
   main: /data
   startos: not mounted
@@ -151,9 +164,10 @@ file_models:
 startos_managed_env_vars:
   - OBS_LISTEN
   - OBS_DATA_DIR
-  - OBS_WEB_DIR
   - OBS_PASSWORD_HASH
+  - OBS_PASSWORD_HELP
   - OBS_ELECTRUM_ADDR
+  - OBS_ADDRESS_LOOKUP_HELP
   - OBS_RPC_URL
   - OBS_RPC_COOKIE_FILE
 dependencies: [bitcoind, electrs (optional), fulcrum (optional)]
