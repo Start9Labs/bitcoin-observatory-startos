@@ -1,34 +1,20 @@
 # Updating the upstream version
 
-There is no separate upstream. Bitcoin Observatory's source is `app/` in this repository, and its version is the part before the colon in `version`, in `startos/versions/current.ts`. The build also pins two base images in the root `Dockerfile`.
+Start9 Bitcoin UI is the published image `ghcr.io/start9labs/start9-bitcoin-ui`, built by the upstream repo's CI. Pushing a `v<version>` tag there publishes `:<version>`; `:latest` follows upstream `master` and is never pinned.
 
 ## Determining the upstream version
 
-### The application
-
-The released version is the newest `v*` tag of this repository. A change under `app/` since that tag is a new version:
+Find the newest stable tag on the upstream repo:
 
 ```sh
-git log --oneline "$(git describe --tags --abbrev=0)"..HEAD -- app
+gh api --paginate repos/Start9Labs/start9-bitcoin-ui/tags --jq '.[].name' \
+  | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1
 ```
 
-### Base images
-
-`node` builds the web app and `rust` builds the server; neither is in the finished image. Take the newest Node release line with long-term support, and the newest stable Rust, both on Debian slim:
-
-- Node: <https://hub.docker.com/_/node/tags?name=trixie-slim>
-- Rust: <https://hub.docker.com/_/rust/tags?name=slim-trixie>
+Inspect `ghcr.io/start9labs/start9-bitcoin-ui:<version>` (without the `v`) with `docker buildx imagetools inspect`. Confirm both `linux/amd64` and `linux/arm64` and record the top-level index digest, not a platform digest.
 
 ## Applying the bump
 
-### The application
+Update the tag and digest in `images['bitcoin-ui'].source.dockerTag` in `startos/manifest/index.ts` together, as `ghcr.io/start9labs/start9-bitcoin-ui:<version>@sha256:<digest>`. Set `version` in `startos/versions/current.ts` to `<version>:0`.
 
-Set `version` in `startos/versions/current.ts` to `<version>:0`. Merging to `master` tags and releases it.
-
-### Base images
-
-Each `FROM` pins a tag and its digest, and the two change together. Read the digest of a tag with:
-
-```sh
-docker buildx imagetools inspect docker.io/library/node:<tag>
-```
+Check the upstream diff for changes to the image entrypoint, the default web root (`/web`) and data directory (`/data`), the `BITCOIN_UI_*` variables set in `startos/main.ts`, the `status` and `statusMessage` fields of `GET /api/health`, and the `/bitcoin-ui hash-password` command that reads from standard input.

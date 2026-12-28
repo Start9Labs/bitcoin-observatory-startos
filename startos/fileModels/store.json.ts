@@ -5,6 +5,11 @@ export const storeJson = FileHelper.json(
   { base: sdk.volumes.startos, subpath: 'store.json' },
   z.looseObject({
     passwordHash: z.string().optional().catch(undefined),
-    addressIndexer: z.enum(['off', 'electrs', 'fulcrum']).catch('off'),
+    addressIndexer: z.enum(['off', 'fulcrum']).catch('off'),
+    publicAccess: z.boolean().catch(false),
   }),
+)
+
+export const addressLookupEnabled = storeJson.read(
+  (s) => s.addressIndexer === 'fulcrum',
 )

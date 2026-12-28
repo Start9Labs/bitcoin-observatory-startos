@@ -1,8 +1,8 @@
 # Security Policy
 
-This policy covers everything in this repository: the Bitcoin Observatory application in `app/`, and
-the StartOS package that configures and runs it. Both are Start9's. A vulnerability in Bitcoin
-itself belongs with its own project.
+This policy covers the Start9 Bitcoin UI StartOS package: the code in this repository, and how it
+configures and runs Start9 Bitcoin UI. A vulnerability in Start9 Bitcoin UI itself is covered by
+[the application's own policy](https://github.com/Start9Labs/start9-bitcoin-ui/blob/master/SECURITY.md).
 
 ## Reporting a vulnerability
 

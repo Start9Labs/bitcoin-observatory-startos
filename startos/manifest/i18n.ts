@@ -1,9 +1,9 @@
 export const short = {
-  en_US: 'Your Bitcoin node as a live dashboard and a 3D scene of its network',
-  es_ES: 'Tu nodo Bitcoin en un panel en vivo y una escena 3D de su red',
-  de_DE: 'Ihr Bitcoin-Node als Live-Dashboard und 3D-Szene seines Netzwerks',
-  pl_PL: 'Twój węzeł Bitcoin jako panel na żywo i scena 3D jego sieci',
-  fr_FR: 'Votre nœud Bitcoin en tableau de bord et scène 3D de son réseau',
+  en_US: 'A live dashboard and 3D view of your Bitcoin node',
+  es_ES: 'Un panel en vivo y una vista 3D de tu nodo Bitcoin',
+  de_DE: 'Ein Live-Dashboard und eine 3D-Ansicht Ihres Bitcoin-Nodes',
+  pl_PL: 'Panel na żywo i widok 3D Twojego węzła Bitcoin',
+  fr_FR: 'Un tableau de bord en direct et une vue 3D de votre nœud Bitcoin',
 }
 
 export const long = {
@@ -20,14 +20,14 @@ export const long = {
 }
 
 export const bitcoinDescription = {
-  en_US: 'The node Bitcoin Observatory reads',
-  es_ES: 'El nodo que lee Bitcoin Observatory',
-  de_DE: 'Der Node, den Bitcoin Observatory ausliest',
-  pl_PL: 'Węzeł, który odczytuje Bitcoin Observatory',
-  fr_FR: 'Le nœud que lit Bitcoin Observatory',
+  en_US: 'The node Start9 Bitcoin UI reads',
+  es_ES: 'El nodo que lee Start9 Bitcoin UI',
+  de_DE: 'Der Node, den Start9 Bitcoin UI ausliest',
+  pl_PL: 'Węzeł, który odczytuje Start9 Bitcoin UI',
+  fr_FR: 'Le nœud que lit Start9 Bitcoin UI',
 }
 
-export const indexerDescription = {
+export const fulcrumDescription = {
   en_US: 'Looks up Bitcoin addresses for the search box',
   es_ES: 'Consulta direcciones de Bitcoin para el cuadro de búsqueda',
   de_DE: 'Schlägt Bitcoin-Adressen für das Suchfeld nach',

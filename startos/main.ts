@@ -5,32 +5,13 @@ import {
   rpcPort,
   rpcVolumeId,
 } from 'bitcoin-core-startos/startos/utils'
-import {
-  electrumHostId as electrsHostId,
-  port as electrsPort,
-} from 'electrs-startos/startos/utils'
-import {
-  electrumPort as fulcrumPort,
-  mainHostId as fulcrumHostId,
-} from 'fulcrum-startos/startos/utils'
-import type { Health } from '../app/scene/src/api'
-import { storeJson } from './fileModels/store.json'
+import { electrumPort, mainHostId } from 'fulcrum-startos/startos/utils'
+import { enableAddressLookupName } from './actions/addressLookup'
+import { setPasswordName } from './actions/setPassword'
+import { addressLookupEnabled, storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { uiPort } from './utils'
-
-const electrumServers = {
-  electrs: {
-    packageId: 'electrs',
-    hostId: electrsHostId,
-    internalPort: electrsPort,
-  },
-  fulcrum: {
-    packageId: 'fulcrum',
-    hostId: fulcrumHostId,
-    internalPort: fulcrumPort,
-  },
-}
 
 export const main = sdk.setupMain(async ({ effects }) => {
   // undefined while Bitcoin is not installed
@@ -48,7 +29,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         fn: () => ({
           result: 'failure',
           message: i18n(
-            'Update Bitcoin so Bitcoin Observatory can connect to it',
+            'Update Bitcoin so Start9 Bitcoin UI can connect to it',
           ),
         }),
       },
@@ -65,16 +46,21 @@ export const main = sdk.setupMain(async ({ effects }) => {
     })
     .const()
 
-  const indexer = await storeJson.read((s) => s.addressIndexer).const(effects)
-  const electrumAddress =
-    indexer && indexer !== 'off'
-      ? await sdk.host
-          .getBridgeAddress(effects, {
-            ...electrumServers[indexer],
-            ssl: false,
-          })
-          .const()
-      : null
+  const lookupEnabled = await addressLookupEnabled.const(effects)
+  const electrumAddress = lookupEnabled
+    ? await sdk.host
+        .getBridgeAddress(effects, {
+          packageId: 'fulcrum',
+          hostId: mainHostId,
+          internalPort: electrumPort,
+          ssl: false,
+        })
+        .const()
+    : null
+
+  const publicAccess = await storeJson
+    .read((s) => s.publicAccess)
+    .const(effects)
 
   const passwordHash = await storeJson
     .read((s) => s.passwordHash)
@@ -88,10 +74,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
   })
 
   return sdk.Daemons.of(effects)
-    .addDaemon('observatory', {
+    .addDaemon('bitcoin-ui', {
       subcontainer: sdk.SubContainer.of(
         effects,
-        { imageId: 'observatory' },
+        { imageId: 'bitcoin-ui' },
         hasRpcVolume
           ? mounts.mountDependency<typeof bitcoinManifest>({
               dependencyId: 'bitcoind',
@@ -101,18 +87,29 @@ export const main = sdk.setupMain(async ({ effects }) => {
               readonly: true,
             })
           : mounts,
-        'observatory',
+        'bitcoin-ui',
       ),
       exec: {
-        command: ['/observatory'],
+        command: sdk.useEntrypoint(),
         env: {
-          OBS_LISTEN: `[::]:${uiPort}`,
-          OBS_DATA_DIR: '/data/observatory',
-          OBS_WEB_DIR: '/web',
-          OBS_PASSWORD_HASH: passwordHash ?? undefined,
-          OBS_ELECTRUM_ADDR: electrumAddress ?? undefined,
-          OBS_RPC_URL: rpcAddress ? `http://${rpcAddress}` : undefined,
-          OBS_RPC_COOKIE_FILE: `/mnt/bitcoin/${rpcCookieName}`,
+          BITCOIN_UI_LISTEN: `[::]:${uiPort}`,
+          BITCOIN_UI_PUBLIC: publicAccess ? 'true' : undefined,
+          BITCOIN_UI_TRUSTED_PROXY: publicAccess
+            ? await sdk.getOsIp(effects)
+            : undefined,
+          BITCOIN_UI_PASSWORD_HASH: passwordHash ?? undefined,
+          BITCOIN_UI_PASSWORD_HELP: i18n(
+            'In StartOS, open this service’s page and run ${action}.',
+            { action: setPasswordName },
+          ),
+          BITCOIN_UI_ELECTRUM_ADDR: electrumAddress ?? undefined,
+          BITCOIN_UI_ADDRESS_LOOKUP_HELP: lookupEnabled
+            ? i18n('Check that Fulcrum is installed and running in StartOS.')
+            : i18n('Turn it on with the ${action} action in StartOS.', {
+                action: enableAddressLookupName,
+              }),
+          BITCOIN_UI_RPC_URL: rpcAddress ? `http://${rpcAddress}` : undefined,
+          BITCOIN_UI_RPC_COOKIE_FILE: `/mnt/bitcoin/${rpcCookieName}`,
         },
       },
       ready: {
@@ -133,10 +130,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
           failure: 5_000,
         }),
         fn: async (signal) => {
-          const health: Health | null = await fetch(
-            `http://127.0.0.1:${uiPort}/api/health`,
-            { signal: AbortSignal.any([signal, AbortSignal.timeout(5_000)]) },
-          )
+          const health: {
+            status: 'connecting' | 'ok' | 'error'
+            statusMessage: string | null
+          } | null = await fetch(`http://127.0.0.1:${uiPort}/api/health`, {
+            signal: AbortSignal.any([signal, AbortSignal.timeout(5_000)]),
+          })
             .then((r) => r.json())
             .catch(() => null)
           switch (health?.status) {
@@ -159,11 +158,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
             default:
               return {
                 result: 'failure',
-                message: i18n('Bitcoin Observatory is not responding'),
+                message: i18n('Start9 Bitcoin UI is not responding'),
               }
           }
         },
       },
-      requires: ['observatory'],
+      requires: ['bitcoin-ui'],
     })
 })
