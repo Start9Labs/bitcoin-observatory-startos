@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '1.0.0:0',
+  version: '1.0.1:0',
   releaseNotes: {
     en_US:
-      'The first release of Start9 Bitcoin UI: a live dashboard of your Bitcoin node and a 3D scene of the network it knows and the chain it holds.',
+      'While the history of the chain is first being read from your node, the page now shows its progress. A new install now suggests turning on address lookup.',
     es_ES:
-      'La primera versión de Start9 Bitcoin UI: un panel en vivo de tu nodo Bitcoin y una escena 3D de la red que conoce y la cadena que guarda.',
+      'Mientras se lee por primera vez el historial de la cadena desde tu nodo, la página muestra ahora el progreso. Una instalación nueva sugiere ahora activar la consulta de direcciones.',
     de_DE:
-      'Die erste Version von Start9 Bitcoin UI: ein Live-Dashboard Ihres Bitcoin-Nodes und eine 3D-Szene des Netzwerks, das er kennt, und der Chain, die er speichert.',
+      'Während der Verlauf der Chain zum ersten Mal von Ihrem Node gelesen wird, zeigt die Seite jetzt den Fortschritt an. Eine Neuinstallation schlägt jetzt vor, die Adresssuche einzuschalten.',
     pl_PL:
-      'Pierwsze wydanie Start9 Bitcoin UI: panel na żywo Twojego węzła Bitcoin oraz scena 3D znanej mu sieci i przechowywanego przez niego łańcucha.',
+      'Podczas pierwszego odczytu historii łańcucha z Twojego węzła strona pokazuje teraz postęp. Nowa instalacja sugeruje teraz włączenie wyszukiwania adresów.',
     fr_FR:
-      'La première version de Start9 Bitcoin UI : un tableau de bord en direct de votre nœud Bitcoin et une scène 3D du réseau qu’il connaît et de la chaîne qu’il conserve.',
+      'Pendant la première lecture de l’historique de la chaîne depuis votre nœud, la page affiche désormais la progression. Une nouvelle installation propose désormais d’activer la recherche d’adresses.',
   },
   migrations: {
     up: async ({ effects }) => {},

@@ -35,6 +35,7 @@ export default {
     30: 'No hay ninguna contraseña definida, así que Start9 Bitcoin UI se detiene hasta que ejecutes ${action}.',
     31: 'El panel en vivo y la escena 3D de tu nodo. El acceso público está activado: quien pueda acceder no necesita contraseña.',
     32: 'Comprueba que Fulcrum esté instalado y en marcha en StartOS.',
+    33: 'Permite que el cuadro de búsqueda consulte el saldo y el historial de cualquier dirección de Bitcoin. Requiere Fulcrum, instalado y sincronizado en este servidor.',
   },
   de_DE: {
     0: 'Weboberfläche',
@@ -70,6 +71,7 @@ export default {
     30: 'Es ist kein Passwort festgelegt, daher wird Start9 Bitcoin UI angehalten, bis Sie „${action}“ ausführen.',
     31: 'Das Live-Dashboard und die 3D-Szene Ihres Nodes. Der öffentliche Zugriff ist eingeschaltet: Wer sie erreichen kann, braucht kein Passwort.',
     32: 'Prüfen Sie, ob Fulcrum in StartOS installiert und gestartet ist.',
+    33: 'Lässt das Suchfeld Guthaben und Verlauf jeder Bitcoin-Adresse nachschlagen. Dafür muss Fulcrum auf diesem Server installiert und synchronisiert sein.',
   },
   pl_PL: {
     0: 'Interfejs webowy',
@@ -105,6 +107,7 @@ export default {
     30: 'Nie ustawiono hasła, więc Start9 Bitcoin UI zatrzyma się do czasu uruchomienia ${action}.',
     31: 'Panel na żywo i scena 3D Twojego węzła. Dostęp publiczny jest włączony: kto może do niego dotrzeć, nie potrzebuje hasła.',
     32: 'Sprawdź, czy Fulcrum jest zainstalowany i uruchomiony w StartOS.',
+    33: 'Pozwala polu wyszukiwania sprawdzać saldo i historię dowolnego adresu Bitcoin. Wymaga Fulcrum, zainstalowanego i zsynchronizowanego na tym serwerze.',
   },
   fr_FR: {
     0: 'Interface web',
@@ -140,5 +143,6 @@ export default {
     30: 'Aucun mot de passe n’est défini : Start9 Bitcoin UI s’arrête jusqu’à ce que vous lanciez ${action}.',
     31: 'Le tableau de bord en direct et la scène 3D de votre nœud. L’accès public est activé : aucun mot de passe n’est demandé à qui peut y accéder.',
     32: 'Vérifiez que Fulcrum est installé et en marche dans StartOS.',
+    33: 'Permet au champ de recherche de consulter le solde et l’historique de n’importe quelle adresse Bitcoin. Nécessite Fulcrum, installé et synchronisé sur ce serveur.',
   },
 } satisfies Record<string, LangDict>

@@ -22,13 +22,13 @@ Everything on the page comes from your own node. Start9 Bitcoin UI only reads it
 
 While Bitcoin is still starting up, **Bitcoin Connection** shows what it is waiting for, and the page fills in once Bitcoin is ready.
 
-The first time it connects, Start9 Bitcoin UI reads the history of the chain from your node, so the scene's chain fills in gradually.
+The first time it connects, Start9 Bitcoin UI reads the history of the chain from your node, so the scene's chain fills in gradually. The page shows how far it has got.
 
 ### Looking up Bitcoin addresses
 
 The search box can also show the balance and history of any Bitcoin address. A Bitcoin node cannot answer that by itself, so this needs **Fulcrum** on the same server. It is off until you turn it on.
 
-1. Run the **Enable Address Lookup** action.
+1. Run the **Enable Address Lookup** action. A new install suggests it; dismiss the suggestion if you don't want it.
 2. If Fulcrum is not installed, install it and start it. It needs a Bitcoin node that keeps the whole chain, and will ask you to change Bitcoin's settings if yours does not.
 3. Wait for its **Sync Progress** to finish. The first time can take many hours; the rest of Start9 Bitcoin UI works meanwhile.
 4. Type or paste an address into the search box.
