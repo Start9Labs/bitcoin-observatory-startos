@@ -7,7 +7,7 @@
 ## What you get on StartOS
 
 - **Web Interface**: a live dashboard of your Bitcoin node, and a 3D scene of the network your node knows and the chain it holds. Both update by themselves while the page is open.
-- **A password** that keeps the page to yourself. There is no username.
+- **A password** that keeps the page to yourself, unless you make it public. There is no username.
 
 Everything on the page comes from your own node. Bitcoin Observatory only reads it: it cannot change the node's settings, spend from its wallets or send anything through it.
 
@@ -26,16 +26,27 @@ The first time it connects, Bitcoin Observatory reads the history of the chain f
 
 ### Looking up Bitcoin addresses
 
-The search box can also show the balance and history of any Bitcoin address. A Bitcoin node cannot answer that by itself, so this needs an indexer, **Electrs** or **Fulcrum**, on the same server. It is off until you choose one.
+The search box can also show the balance and history of any Bitcoin address. A Bitcoin node cannot answer that by itself, so this needs **Fulcrum** on the same server. It is off until you turn it on.
 
-1. Run the **Address Lookup** action and choose Electrs or Fulcrum. If you already have one of them, choose that one.
-2. If it is not installed, install it and start it. It needs a Bitcoin node that keeps the whole chain, and will ask you to change Bitcoin's settings if yours does not.
+1. Run the **Enable Address Lookup** action.
+2. If Fulcrum is not installed, install it and start it. It needs a Bitcoin node that keeps the whole chain, and will ask you to change Bitcoin's settings if yours does not.
 3. Wait for its **Sync Progress** to finish. The first time can take many hours; the rest of Bitcoin Observatory works meanwhile.
 4. Type or paste an address into the search box.
 
-An address with a very long history takes Electrs many seconds, and Electrs answers nothing else meanwhile, including wallets connected to it. Fulcrum answers such an address in about a second. Either one refuses an address with more history than it will return, and the search says so.
+An address with more history than Fulcrum will return cannot be looked up, and the search says so.
 
-The addresses you look up go only to your own indexer. To stop using it, run **Address Lookup** again and choose Off.
+The addresses you look up go only to your own Fulcrum. To stop using it, run **Disable Address Lookup**.
+
+### Making it public
+
+You can show the page to other people without giving them a password.
+
+1. Run the **Enable Public Access** action.
+2. Give the **Web Interface** an address your visitors can reach, such as a public domain. Turning on public access does not do this for you: only the addresses enabled on the interface work.
+
+Everyone who can reach the page then sees what you see, including your node's version, the addresses it advertises, which can include your home IP address, and its peers and their addresses. If address lookup is on, visitors can use it too. Each visitor is limited in how much they can look up. Nobody can change anything.
+
+To ask for the password again, run **Disable Public Access**. If you never set one, you will be asked to.
 
 ### If you lose the password
 

@@ -9,7 +9,7 @@
 > the upstream documentation is accurate and fully applicable — see the
 > Documentation section of `instructions.md` for links.
 
-[Bitcoin Observatory](https://github.com/Start9Labs/bitcoin-observatory) shows a Bitcoin node as a live dashboard and a 3D scene. It only reads the node. This package runs the upstream image unmodified and adds what the image cannot do for itself: an action that generates the password and keeps only its hash, the connection to the Bitcoin node on the same server and its RPC cookie, an optional dependency on an indexer for looking up addresses, and health checks.
+[Bitcoin Observatory](https://github.com/Start9Labs/bitcoin-observatory) shows a Bitcoin node as a live dashboard and a 3D scene. It only reads the node. This package runs the upstream image unmodified and adds what the image cannot do for itself: an action that generates the password and keeps only its hash, the connection to the Bitcoin node on the same server and its RPC cookie, an optional dependency on Fulcrum for looking up addresses, a switch for public mode, and health checks.
 
 - **Upstream repo:** <https://github.com/Start9Labs/bitcoin-observatory>
 - **Wrapper repo:** <https://github.com/Start9Labs/bitcoin-observatory-startos>
@@ -57,42 +57,44 @@ The package has two volumes, and reads one that belongs to Bitcoin.
 | Volume             | Mounted at     | Holds                                                                                                                                                                                                  |
 | ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `main`             | `/data`        | The application's data, in `observatory/`: `history.json`, the last day of charted samples, and `chain/`, a cache of block times and transaction counts. The key that signs login sessions is here too |
-| `startos`          | not mounted    | `store.json`, the hash of the web interface password and the Address Lookup choice                                                                                                                     |
+| `startos`          | not mounted    | `store.json`, the hash of the web interface password, and whether address lookup and public access are on                                                                                              |
 | Bitcoin's `public` | `/mnt/bitcoin` | Read-only: the RPC cookie Bitcoin publishes for the services that depend on it. Bitcoin's own data stays out                                                                                           |
 
 ## File Models
 
 The package keeps one file of its own.
 
-- **`store.json`** (JSON, `startos` volume) holds two values. A hand edit to either survives, and the service restarts to follow it.
-  - `addressIndexer` is `off`, `electrs` or `fulcrum`: the choice made in **Address Lookup**, and `off` until one is made.
-  - `passwordHash` is the Argon2id hash of the web interface password. The password itself is stored nowhere. Only **Set Password** writes it. Removing the value brings back the **Set Password** task, which stops the service until it is done.
+- **`store.json`** (JSON, `startos` volume) holds three values. A hand edit to any of them survives, and the service restarts to follow it.
+  - `addressIndexer` is `fulcrum` while address lookup is on and `off` otherwise. It starts `off`, and any other value counts as `off`. **Address Lookup** writes it.
+  - `passwordHash` is the Argon2id hash of the web interface password. The password itself is stored nowhere. Only **Set Password** writes it. Removing the value brings back the **Set Password** task, which stops the service until it is done, unless public access is on.
+  - `publicAccess` is `true` while public access is on, and starts `false`. **Public Access** writes it.
 
 The server itself reads no configuration file. The package sets these environment variables on every start; what each one means is in the Configuration section of the upstream README.
 
-| Variable                  | Value                                                                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `OBS_LISTEN`              | Port 8080 on every address, IPv4 and IPv6                                                                        |
-| `OBS_DATA_DIR`            | `/data/observatory`                                                                                              |
-| `OBS_PASSWORD_HASH`       | `passwordHash` from `store.json`. Not set while there is none                                                    |
-| `OBS_PASSWORD_HELP`       | A sentence pointing at **Set Password**, in the server's language                                                |
-| `OBS_ELECTRUM_ADDR`       | The chosen indexer's address on this server. Not set while Address Lookup is off or the indexer is not installed |
-| `OBS_ADDRESS_LOOKUP_HELP` | A sentence pointing at **Address Lookup**, in the server's language                                              |
-| `OBS_RPC_URL`             | Bitcoin's RPC address on this server. Not set while Bitcoin has no address to give                               |
-| `OBS_RPC_COOKIE_FILE`     | The RPC cookie in `/mnt/bitcoin`                                                                                 |
+| Variable                  | Value                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `OBS_LISTEN`              | Port 8080 on every address, IPv4 and IPv6                                                         |
+| `OBS_DATA_DIR`            | `/data/observatory`                                                                               |
+| `OBS_PUBLIC`              | `true` while public access is on. Not set otherwise                                               |
+| `OBS_PASSWORD_HASH`       | `passwordHash` from `store.json`. Not set while there is none                                     |
+| `OBS_PASSWORD_HELP`       | A sentence pointing at **Set Password**, in the server's language                                 |
+| `OBS_ELECTRUM_ADDR`       | Fulcrum's address on this server. Not set while address lookup is off or Fulcrum is not installed |
+| `OBS_ADDRESS_LOOKUP_HELP` | A sentence pointing at **Address Lookup**, in the server's language                               |
+| `OBS_RPC_URL`             | Bitcoin's RPC address on this server. Not set while Bitcoin has no address to give                |
+| `OBS_RPC_COOKIE_FILE`     | The RPC cookie in `/mnt/bitcoin`                                                                  |
 
-The service restarts by itself when either value in `store.json` changes, and when the address of Bitcoin or of the chosen indexer does, as when one is installed or removed.
+The service restarts by itself when a value in `store.json` changes, and when the address of Bitcoin or, with address lookup on, of Fulcrum does, as when one is installed or removed.
 
 ## Dependencies
 
-Bitcoin is always required. One indexer is too while Address Lookup names it, and neither is otherwise.
+Bitcoin is always required. Fulcrum is required only while address lookup is on.
 
 - **Bitcoin** (`bitcoind`), any flavor that publishes its RPC cookie on a `public` volume. It must be running and pass its `bitcoind` health check; it does not have to be synced. The package uses it for everything it shows, and mounts its `public` volume read-only.
-- **Electrs** (`electrs`) or **Fulcrum** (`fulcrum`), whichever is chosen in **Address Lookup**. It must be running and pass its own sync check (`sync` for Electrs, `sync-progress` for Fulcrum), because it cannot answer before its index is built. The package mounts nothing from it.
+- **Fulcrum** (`fulcrum`), while address lookup is on. It must be running and pass its `sync-progress` health check, because it cannot answer before its index is built. The package mounts nothing from it.
 
-A missing, stopped or syncing indexer only stops address lookups, and the search box says why. Everything else on the page keeps working.
+A missing, stopped or syncing Fulcrum only stops address lookups, and the search box says why. Everything else on the page keeps working.
 
-Lookups go from the application to the indexer over the server's internal network, and nowhere else.
+Lookups go from the application to Fulcrum over the server's internal network, and nowhere else.
 
 Without Bitcoin installed, the web interface still runs and the **Bitcoin Connection** check says what is missing. With a Bitcoin too old to have the `public` volume, the web interface does not run at all, and **Bitcoin Connection** asks for Bitcoin to be updated; the service starts normally once it is.
 
@@ -106,24 +108,27 @@ One interface, serving the web app and its API on the same port.
 
 Upstream's own login gates the page: a password, with no username. StartOS adds no login of its own in front of it, and other services on the server are asked for the password like anyone else. `/api/health`, which the **Bitcoin Connection** check reads, needs none.
 
+With public access on there is no login at all, for visitors and other services alike, and everyone sees exactly what a logged-in user sees: the node's version, the addresses it advertises, and its peers and their addresses included. Upstream limits each visitor's lookups and streams. The description of the interface then says that public access is on. Neither setting changes where the interface can be reached: that is the user's choice in StartOS.
+
 ## Installation and First-Run Flow
 
-There is no setup wizard and no default password. A fresh install asks the user to run **Set Password**, and does not start until they have.
+There is no setup wizard and no default password. A fresh install asks the user to run **Set Password**, and does not start until they have. Turning on public access instead also lets it start, since no password is then needed.
 
 The first connection to Bitcoin fills the cache in `observatory/chain/` from Bitcoin, in the background.
 
 ## Actions
 
-Two actions.
+Three actions. All of them work whether the service is started or stopped, and a running service restarts.
 
-- **Set Password** (`set-password`): for a fresh install, and for a password that was lost or leaked. It generates a random password, stores its hash in `store.json` and returns the password, which cannot be shown again. It takes a few seconds and works whether the service is started or stopped; a running service restarts. Every run makes another new password and ends every session.
-- **Address Lookup** (`address-lookup`): to turn on looking up Bitcoin addresses in the search box, to change indexer, or to turn it off. It stores the choice in `store.json`, which adds, swaps or removes the dependency on the indexer. It finishes at once and works whether the service is started or stopped; a running service restarts when the choice changes. Logins are kept. Making the same choice again changes nothing. It does not install the indexer: StartOS lists it as a missing dependency until the user does.
+- **Set Password** (`set-password`): for a fresh install, and for a password that was lost or leaked. It generates a random password, stores its hash in `store.json` and returns the password, which cannot be shown again. It takes a few seconds. Every run makes another new password and ends every session. With public access on, the password is stored but not asked for.
+- **Address Lookup** (`address-lookup`), shown as **Enable Address Lookup** or **Disable Address Lookup**: to turn looking up Bitcoin addresses in the search box on or off. Each run switches it. It finishes at once, and adds or removes the dependency on Fulcrum. It does not install Fulcrum: StartOS lists it as a missing dependency until the user does. Logins are kept.
+- **Public Access** (`public-access`), shown as **Enable Public Access** or **Disable Public Access**: to show the dashboard to anyone who can reach the web interface, without a password, or to go back to asking for it. Each run switches it. It finishes at once. The password is kept while public access is on and works again afterwards. Turning it off with no password stored stops the service until **Set Password** is run.
 
 ## Tasks
 
 One task.
 
-- **Set Password**, critical: raised whenever `store.json` holds no password hash, which is the case after a fresh install. The service cannot start until it is done. Running the action clears it, and it comes back only if the hash is removed. A restored service has its hash, so it is not asked.
+- **Set Password**, critical: raised whenever `store.json` holds no password hash and public access is off, which is the case after a fresh install. The service cannot start until it is cleared, by running the action or by turning on public access. It comes back if the hash is removed, or if public access is turned off before a password was ever set. A restored service has the settings it was backed up with, so it is asked only if it was before.
 
 ## Health Checks
 
@@ -140,12 +145,12 @@ A node that is still syncing is a success.
 
 Both volumes are copied, `startos` whole and `main` without `observatory/chain/`. That cache is left out because the application rebuilds it from Bitcoin.
 
-A restored service keeps its password, its Address Lookup choice and its charted history. It needs Bitcoin installed, and the chosen indexer for address lookups, and refills the chain cache in the background.
+A restored service keeps its password, its address lookup and public access settings, and its charted history. A service backed up with public access on is public again once restored. It needs Bitcoin installed, and Fulcrum if address lookup is on, and refills the chain cache in the background.
 
 ## Limitations and Differences
 
 1. The password is always a random one. Upstream accepts any password; here the user cannot choose it.
-2. The node is the Bitcoin service on the same server, and the indexer is Electrs or Fulcrum on the same server. Neither can be pointed elsewhere, and upstream's RPC username and password settings are not available.
+2. The node is the Bitcoin service on the same server, and addresses are looked up through Fulcrum on the same server. Neither can be pointed elsewhere, and upstream's RPC username and password settings are not available.
 
 ---
 
@@ -164,18 +169,20 @@ file_models:
 startos_managed_env_vars:
   - OBS_LISTEN
   - OBS_DATA_DIR
+  - OBS_PUBLIC
   - OBS_PASSWORD_HASH
   - OBS_PASSWORD_HELP
   - OBS_ELECTRUM_ADDR
   - OBS_ADDRESS_LOOKUP_HELP
   - OBS_RPC_URL
   - OBS_RPC_COOKIE_FILE
-dependencies: [bitcoind, electrs (optional), fulcrum (optional)]
+dependencies: [bitcoind, fulcrum (optional)]
 interfaces:
   ui: { type: ui, port: 8080 }
 actions:
   - set-password
   - address-lookup
+  - public-access
 tasks:
   - { action: set-password, severity: critical }
 health_checks:

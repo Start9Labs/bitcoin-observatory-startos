@@ -2,32 +2,39 @@ import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 
-const { InputSpec, Value } = sdk
-export const addressLookupName = i18n('Address Lookup')
+export const enableAddressLookupName = i18n('Enable Address Lookup')
 
-export const addressLookup = sdk.Action.withInput(
+export const addressLookup = sdk.Action.withoutInput(
   'address-lookup',
-  {
-    name: addressLookupName,
-    description: i18n(
-      'Let the search box look up Bitcoin addresses, using an indexer on this server.',
-    ),
-    warning: null,
-    allowedStatuses: 'any',
-    group: null,
-    visibility: 'enabled',
+  async ({ effects }) => {
+    const on =
+      (await storeJson.read((s) => s.addressIndexer).const(effects)) ===
+      'fulcrum'
+    return {
+      name: on ? i18n('Disable Address Lookup') : enableAddressLookupName,
+      description: on
+        ? i18n(
+            'Address lookup is on: the search box looks up Bitcoin addresses using Fulcrum on this server.',
+          )
+        : i18n(
+            'Let the search box look up Bitcoin addresses, using Fulcrum on this server.',
+          ),
+      warning: on
+        ? i18n(
+            'The search box stops looking up Bitcoin addresses, and Fulcrum is no longer needed. Bitcoin Observatory restarts if it is running.',
+          )
+        : i18n(
+            'Fulcrum becomes a dependency: it has to be installed, running and synced. Bitcoin Observatory restarts if it is running.',
+          ),
+      allowedStatuses: 'any',
+      group: null,
+      visibility: 'enabled',
+    }
   },
-  InputSpec.of({
-    addressIndexer: Value.select({
-      name: i18n('Indexer'),
-      description: i18n(
-        'The indexer to ask. It has to be installed, running and synced.',
-      ),
-      default: 'off',
-      values: { off: i18n('Off'), electrs: 'Electrs', fulcrum: 'Fulcrum' },
-    }),
-  }),
-  async () =>
-    storeJson.read(({ addressIndexer }) => ({ addressIndexer })).once(),
-  async ({ effects, input }) => storeJson.merge(effects, input),
+  async ({ effects }) => {
+    const indexer = await storeJson.read((s) => s.addressIndexer).once()
+    await storeJson.merge(effects, {
+      addressIndexer: indexer === 'fulcrum' ? 'off' : 'fulcrum',
+    })
+  },
 )

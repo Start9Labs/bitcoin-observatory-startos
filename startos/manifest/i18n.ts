@@ -27,7 +27,7 @@ export const bitcoinDescription = {
   fr_FR: 'Le nœud que lit Bitcoin Observatory',
 }
 
-export const indexerDescription = {
+export const fulcrumDescription = {
   en_US: 'Looks up Bitcoin addresses for the search box',
   es_ES: 'Consulta direcciones de Bitcoin para el cuadro de búsqueda',
   de_DE: 'Schlägt Bitcoin-Adressen für das Suchfeld nach',

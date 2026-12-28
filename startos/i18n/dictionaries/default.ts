@@ -16,6 +16,7 @@ const dict = {
 
   // interfaces.ts
   'The live dashboard and 3D scene of your node': 9,
+  'The live dashboard and 3D scene of your node. Public access is on: anyone who can reach it needs no password.': 31,
 
   // actions
   'Set Password': 10,
@@ -28,11 +29,21 @@ const dict = {
   'Set the password you will use to open the web interface': 15,
 
   // actions/addressLookup.ts
-  'Address Lookup': 16,
-  'Let the search box look up Bitcoin addresses, using an indexer on this server.': 17,
-  Indexer: 18,
-  'The indexer to ask. It has to be installed, running and synced.': 19,
-  Off: 20,
+  'Enable Address Lookup': 16,
+  'Disable Address Lookup': 17,
+  'Let the search box look up Bitcoin addresses, using Fulcrum on this server.': 18,
+  'Address lookup is on: the search box looks up Bitcoin addresses using Fulcrum on this server.': 19,
+  'Fulcrum becomes a dependency: it has to be installed, running and synced. Bitcoin Observatory restarts if it is running.': 20,
+  'The search box stops looking up Bitcoin addresses, and Fulcrum is no longer needed. Bitcoin Observatory restarts if it is running.': 23,
+
+  // actions/publicAccess.ts
+  'Enable Public Access': 24,
+  'Disable Public Access': 25,
+  'Show the dashboard without a password to anyone who can reach the web interface.': 26,
+  'Public access is on: anyone who can reach the web interface sees the dashboard without a password.': 27,
+  'Anyone who can reach the web interface will see the whole dashboard without a password, including this node’s version, the addresses it advertises, and its peers and their addresses. StartOS still decides where the web interface can be reached. Bitcoin Observatory restarts if it is running.': 28,
+  'The web interface asks for the password again. Bitcoin Observatory restarts if it is running.': 29,
+  'No password is set, so Bitcoin Observatory stops until you run ${action}.': 30,
 } as const
 
 /**

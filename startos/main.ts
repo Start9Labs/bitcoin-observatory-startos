@@ -5,33 +5,13 @@ import {
   rpcPort,
   rpcVolumeId,
 } from 'bitcoin-core-startos/startos/utils'
-import {
-  electrumHostId as electrsHostId,
-  port as electrsPort,
-} from 'electrs-startos/startos/utils'
-import {
-  electrumPort as fulcrumPort,
-  mainHostId as fulcrumHostId,
-} from 'fulcrum-startos/startos/utils'
-import { addressLookupName } from './actions/addressLookup'
+import { electrumPort, mainHostId } from 'fulcrum-startos/startos/utils'
+import { enableAddressLookupName } from './actions/addressLookup'
 import { setPasswordName } from './actions/setPassword'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { uiPort } from './utils'
-
-const electrumServers = {
-  electrs: {
-    packageId: 'electrs',
-    hostId: electrsHostId,
-    internalPort: electrsPort,
-  },
-  fulcrum: {
-    packageId: 'fulcrum',
-    hostId: fulcrumHostId,
-    internalPort: fulcrumPort,
-  },
-}
 
 export const main = sdk.setupMain(async ({ effects }) => {
   // undefined while Bitcoin is not installed
@@ -66,16 +46,21 @@ export const main = sdk.setupMain(async ({ effects }) => {
     })
     .const()
 
-  const indexer = await storeJson.read((s) => s.addressIndexer).const(effects)
   const electrumAddress =
-    indexer && indexer !== 'off'
+    (await storeJson.read((s) => s.addressIndexer).const(effects)) === 'fulcrum'
       ? await sdk.host
           .getBridgeAddress(effects, {
-            ...electrumServers[indexer],
+            packageId: 'fulcrum',
+            hostId: mainHostId,
+            internalPort: electrumPort,
             ssl: false,
           })
           .const()
       : null
+
+  const publicAccess = await storeJson
+    .read((s) => s.publicAccess)
+    .const(effects)
 
   const passwordHash = await storeJson
     .read((s) => s.passwordHash)
@@ -109,6 +94,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         env: {
           OBS_LISTEN: `[::]:${uiPort}`,
           OBS_DATA_DIR: '/data/observatory',
+          OBS_PUBLIC: publicAccess ? 'true' : undefined,
           OBS_PASSWORD_HASH: passwordHash ?? undefined,
           OBS_PASSWORD_HELP: i18n(
             'In StartOS, open this service’s page and run ${action}.',
@@ -117,7 +103,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
           OBS_ELECTRUM_ADDR: electrumAddress ?? undefined,
           OBS_ADDRESS_LOOKUP_HELP: i18n(
             'Turn it on with the ${action} action in StartOS.',
-            { action: addressLookupName },
+            { action: enableAddressLookupName },
           ),
           OBS_RPC_URL: rpcAddress ? `http://${rpcAddress}` : undefined,
           OBS_RPC_COOKIE_FILE: `/mnt/bitcoin/${rpcCookieName}`,

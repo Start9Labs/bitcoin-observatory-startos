@@ -1,5 +1,5 @@
 import { storeJson } from './fileModels/store.json'
-import { bitcoinDescription, indexerDescription } from './manifest/i18n'
+import { bitcoinDescription, fulcrumDescription } from './manifest/i18n'
 import { sdk } from './sdk'
 
 const bitcoin = sdk.Dependency.required('bitcoind', {
@@ -14,22 +14,8 @@ const bitcoin = sdk.Dependency.required('bitcoind', {
   healthChecks: ['bitcoind'],
 })
 
-const electrs = sdk.Dependency.optional('electrs', {
-  description: indexerDescription,
-  metadata: {
-    title: 'Electrs',
-    icon: 'https://raw.githubusercontent.com/Start9Labs/electrs-startos/759a52bb0f72b422d92fd1230c3567d532806677/icon.svg',
-  },
-  versionRange: '>=0.11.1:2',
-  kind: 'running',
-  healthChecks: ['sync'],
-  enabled: async ({ effects }) =>
-    (await storeJson.read((s) => s.addressIndexer).const(effects)) ===
-    'electrs',
-})
-
 const fulcrum = sdk.Dependency.optional('fulcrum', {
-  description: indexerDescription,
+  description: fulcrumDescription,
   metadata: {
     title: 'Fulcrum',
     icon: 'https://raw.githubusercontent.com/Start9Labs/fulcrum-startos/226b89a8880f942bbea2e9777545469c260258f0/icon.png',
@@ -44,5 +30,4 @@ const fulcrum = sdk.Dependency.optional('fulcrum', {
 
 export const dependencies = sdk.Dependencies.of()
   .addDependency(bitcoin)
-  .addDependency(electrs)
   .addDependency(fulcrum)
