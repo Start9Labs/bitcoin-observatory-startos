@@ -1,4 +1,4 @@
-import { storeJson } from './fileModels/store.json'
+import { addressLookupEnabled } from './fileModels/store.json'
 import { bitcoinDescription, fulcrumDescription } from './manifest/i18n'
 import { sdk } from './sdk'
 
@@ -24,8 +24,7 @@ const fulcrum = sdk.Dependency.optional('fulcrum', {
   kind: 'running',
   healthChecks: ['sync-progress'],
   enabled: async ({ effects }) =>
-    (await storeJson.read((s) => s.addressIndexer).const(effects)) ===
-    'fulcrum',
+    (await addressLookupEnabled.const(effects)) ?? false,
 })
 
 export const dependencies = sdk.Dependencies.of()

@@ -8,7 +8,7 @@ import {
 import { electrumPort, mainHostId } from 'fulcrum-startos/startos/utils'
 import { enableAddressLookupName } from './actions/addressLookup'
 import { setPasswordName } from './actions/setPassword'
-import { storeJson } from './fileModels/store.json'
+import { addressLookupEnabled, storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { uiPort } from './utils'
@@ -46,17 +46,17 @@ export const main = sdk.setupMain(async ({ effects }) => {
     })
     .const()
 
-  const electrumAddress =
-    (await storeJson.read((s) => s.addressIndexer).const(effects)) === 'fulcrum'
-      ? await sdk.host
-          .getBridgeAddress(effects, {
-            packageId: 'fulcrum',
-            hostId: mainHostId,
-            internalPort: electrumPort,
-            ssl: false,
-          })
-          .const()
-      : null
+  const lookupEnabled = await addressLookupEnabled.const(effects)
+  const electrumAddress = lookupEnabled
+    ? await sdk.host
+        .getBridgeAddress(effects, {
+          packageId: 'fulcrum',
+          hostId: mainHostId,
+          internalPort: electrumPort,
+          ssl: false,
+        })
+        .const()
+    : null
 
   const publicAccess = await storeJson
     .read((s) => s.publicAccess)
@@ -104,10 +104,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
             { action: setPasswordName },
           ),
           OBS_ELECTRUM_ADDR: electrumAddress ?? undefined,
-          OBS_ADDRESS_LOOKUP_HELP: i18n(
-            'Turn it on with the ${action} action in StartOS.',
-            { action: enableAddressLookupName },
-          ),
+          OBS_ADDRESS_LOOKUP_HELP: lookupEnabled
+            ? i18n('Check that Fulcrum is installed and running in StartOS.')
+            : i18n('Turn it on with the ${action} action in StartOS.', {
+                action: enableAddressLookupName,
+              }),
           OBS_RPC_URL: rpcAddress ? `http://${rpcAddress}` : undefined,
           OBS_RPC_COOKIE_FILE: `/mnt/bitcoin/${rpcCookieName}`,
         },

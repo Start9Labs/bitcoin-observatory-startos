@@ -13,6 +13,7 @@ const dict = {
   'Bitcoin Observatory is not responding': 8,
   'In StartOS, open this service’s page and run ${action}.': 21,
   'Turn it on with the ${action} action in StartOS.': 22,
+  'Check that Fulcrum is installed and running in StartOS.': 32,
 
   // interfaces.ts
   'The live dashboard and 3D scene of your node': 9,
@@ -41,7 +42,7 @@ const dict = {
   'Disable Public Access': 25,
   'Show the dashboard without a password to anyone who can reach the web interface.': 26,
   'Public access is on: anyone who can reach the web interface sees the dashboard without a password.': 27,
-  'Anyone who can reach the web interface will see the whole dashboard without a password, including this node’s version, the addresses it advertises, and its peers and their addresses. StartOS still decides where the web interface can be reached. Bitcoin Observatory restarts if it is running.': 28,
+  'Anyone who can reach the web interface, including other services on this server, will see the whole dashboard without a password. It shows this node’s version, its advertised addresses, and its peers and their addresses. Bitcoin Observatory restarts if it is running.': 28,
   'The web interface asks for the password again. Bitcoin Observatory restarts if it is running.': 29,
   'No password is set, so Bitcoin Observatory stops until you run ${action}.': 30,
 } as const

@@ -9,3 +9,7 @@ export const storeJson = FileHelper.json(
     publicAccess: z.boolean().catch(false),
   }),
 )
+
+export const addressLookupEnabled = storeJson.read(
+  (s) => s.addressIndexer === 'fulcrum',
+)

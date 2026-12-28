@@ -42,9 +42,9 @@ The addresses you look up go only to your own Fulcrum. To stop using it, run **D
 You can show the page to other people without giving them a password.
 
 1. Run the **Enable Public Access** action.
-2. Give the **Web Interface** an address your visitors can reach, such as a public domain. Turning on public access does not do this for you: only the addresses enabled on the interface work.
+2. Give the **Web Interface** an address your visitors can reach, such as a public domain. Enabling public access does not add or change the interface's addresses.
 
-Everyone who can reach the page then sees what you see, including your node's version, the addresses it advertises, which can include your home IP address, and its peers and their addresses. If address lookup is on, visitors can use it too. Each visitor is limited in how much they can look up. Nobody can change anything.
+Anyone who can reach the page, including other services on this server, sees what you see. That includes your node's version, the addresses it advertises (which can include your home IP address), and its peers and their addresses. If address lookup is on, visitors can use it too. Visitors sharing an address share a lookup limit. Nobody can change anything.
 
 To ask for the password again, run **Disable Public Access**. If you never set one, you will be asked to.
 

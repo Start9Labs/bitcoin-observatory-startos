@@ -65,9 +65,9 @@ The package has two volumes, and reads one that belongs to Bitcoin.
 The package keeps one file of its own.
 
 - **`store.json`** (JSON, `startos` volume) holds three values. A hand edit to any of them survives, and the service restarts to follow it.
-  - `addressIndexer` is `fulcrum` while address lookup is on and `off` otherwise. It starts `off`, and any other value counts as `off`. **Address Lookup** writes it.
+  - `addressIndexer` is `fulcrum` while address lookup is enabled and `off` otherwise. It starts `off`, and any other value counts as `off`. **Enable Address Lookup** and **Disable Address Lookup** write it.
   - `passwordHash` is the Argon2id hash of the web interface password. The password itself is stored nowhere. Only **Set Password** writes it. Removing the value brings back the **Set Password** task, which stops the service until it is done, unless public access is on.
-  - `publicAccess` is `true` while public access is on, and starts `false`. **Public Access** writes it.
+  - `publicAccess` is `true` while public access is on, and starts `false`. **Enable Public Access** and **Disable Public Access** write it.
 
 The server itself reads no configuration file. The package sets these environment variables on every start; what each one means is in the Configuration section of the upstream README.
 
@@ -80,7 +80,7 @@ The server itself reads no configuration file. The package sets these environmen
 | `OBS_PASSWORD_HASH`       | `passwordHash` from `store.json`. Not set while there is none                                                                       |
 | `OBS_PASSWORD_HELP`       | A sentence pointing at **Set Password**, in the server's language                                                                   |
 | `OBS_ELECTRUM_ADDR`       | Fulcrum's address on this server. Not set while address lookup is off or Fulcrum is not installed                                   |
-| `OBS_ADDRESS_LOOKUP_HELP` | A sentence pointing at **Address Lookup**, in the server's language                                                                 |
+| `OBS_ADDRESS_LOOKUP_HELP` | Localized guidance to enable address lookup or check that Fulcrum is installed and running                                          |
 | `OBS_RPC_URL`             | Bitcoin's RPC address on this server. Not set while Bitcoin has no address to give                                                  |
 | `OBS_RPC_COOKIE_FILE`     | The RPC cookie in `/mnt/bitcoin`                                                                                                    |
 
@@ -93,7 +93,7 @@ Bitcoin is always required. Fulcrum is required only while address lookup is on.
 - **Bitcoin** (`bitcoind`), any flavor that publishes its RPC cookie on a `public` volume. It must be running and pass its `bitcoind` health check; it does not have to be synced. The package uses it for everything it shows, and mounts its `public` volume read-only.
 - **Fulcrum** (`fulcrum`), while address lookup is on. It must be running and pass its `sync-progress` health check, because it cannot answer before its index is built. The package mounts nothing from it.
 
-A missing, stopped or syncing Fulcrum only stops address lookups, and the search box says why. Everything else on the page keeps working.
+A missing, stopped or syncing Fulcrum only stops address lookups. If lookup is enabled but Fulcrum has no bridge address, the search box asks the user to check that Fulcrum is installed and running. If lookup is disabled, it points to **Enable Address Lookup**. Everything else on the page keeps working.
 
 Lookups go from the application to Fulcrum over the server's internal network, and nowhere else.
 
@@ -109,7 +109,7 @@ One interface, serving the web app and its API on the same port.
 
 Upstream's own login gates the page: a password, with no username. StartOS adds no login of its own in front of it, and other services on the server are asked for the password like anyone else. `/api/health`, which the **Bitcoin Connection** check reads, needs none.
 
-With public access on there is no login at all, for visitors and other services alike, and everyone sees exactly what a logged-in user sees: the node's version, the addresses it advertises, and its peers and their addresses included. Upstream limits each visitor's lookups and streams. The description of the interface then says that public access is on. Neither setting changes where the interface can be reached: that is the user's choice in StartOS.
+With public access on there is no login at all, for visitors and other services alike, and everyone sees exactly what a logged-in user sees: the node's version, the addresses it advertises, and its peers and their addresses included. Upstream limits lookups and streams by visitor address; visitors sharing an address share the limit. The description of the interface then says that public access is on. The action does not bind or publish any additional addresses.
 
 ## Installation and First-Run Flow
 
@@ -119,11 +119,11 @@ The first connection to Bitcoin fills the cache in `observatory/chain/` from Bit
 
 ## Actions
 
-Three actions. All of them work whether the service is started or stopped, and a running service restarts.
+Actions work while the service is started or stopped. A settings change restarts a running service. The saved setting selects which action in each Enable/Disable pair is shown. A confirmation sets the named state even if the setting has changed since the confirmation opened.
 
 - **Set Password** (`set-password`): for a fresh install, and for a password that was lost or leaked. It generates a random password, stores its hash in `store.json` and returns the password, which cannot be shown again. It takes a few seconds. Every run makes another new password and ends every session. With public access on, the password is stored but not asked for.
-- **Address Lookup** (`address-lookup`), shown as **Enable Address Lookup** or **Disable Address Lookup**: to turn looking up Bitcoin addresses in the search box on or off. Each run switches it. It finishes at once, and adds or removes the dependency on Fulcrum. It does not install Fulcrum: StartOS lists it as a missing dependency until the user does. Logins are kept.
-- **Public Access** (`public-access`), shown as **Enable Public Access** or **Disable Public Access**: to show the dashboard to anyone who can reach the web interface, without a password, or to go back to asking for it. Each run switches it. It finishes at once. The password is kept while public access is on and works again afterwards. Turning it off with no password stored stops the service until **Set Password** is run.
+- **Enable Address Lookup** (`enable-address-lookup`) / **Disable Address Lookup** (`disable-address-lookup`): add or remove the Fulcrum dependency. Enabling does not install Fulcrum: StartOS lists it as missing until the user installs it. Logins are kept.
+- **Enable Public Access** (`enable-public-access`) / **Disable Public Access** (`disable-public-access`): show the dashboard without a password or require sign-in again. A Disable Public Access request never removes the password requirement. The password is kept while public access is on and works again afterwards. Disabling with no stored password stops the service until **Set Password** is run.
 
 ## Tasks
 
@@ -183,8 +183,10 @@ interfaces:
   ui: { type: ui, port: 8080 }
 actions:
   - set-password
-  - address-lookup
-  - public-access
+  - enable-address-lookup
+  - disable-address-lookup
+  - enable-public-access
+  - disable-public-access
 tasks:
   - { action: set-password, severity: critical }
 health_checks:
