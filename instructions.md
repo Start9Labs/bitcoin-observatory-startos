@@ -24,6 +24,16 @@ While Bitcoin is still starting up, **Bitcoin Connection** shows what it is wait
 
 The first time it connects, Start9 Bitcoin UI reads the history of the chain from your node, so the scene's chain fills in gradually. The page shows how far it has got.
 
+### Following a transaction
+
+Search for a transaction you just sent and leave it open. When it is mined, the page plays a sound and the browser tab's title starts with "Mined". If your browser blocks the sound, the transaction shows a button to turn it on. The speaker button at the bottom of the page mutes it.
+
+This needs Bitcoin's transaction index. Without it, the page can only show transactions that are still waiting, and says so.
+
+### Opening transactions from your wallet
+
+A wallet that lets you choose a block explorer, such as Sparrow, can open its transactions here: enter the address of the **Web Interface** as the block explorer. Links to `/tx/<transaction id>` and `/address/<address>` work from anywhere else too. Opening an address needs address lookup, described below.
+
 ### Looking up Bitcoin addresses
 
 The search box can also show the balance and history of any Bitcoin address. A Bitcoin node cannot answer that by itself, so this needs **Fulcrum** on the same server. It is off until you turn it on.
