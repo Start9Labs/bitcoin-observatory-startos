@@ -24,11 +24,17 @@ While Bitcoin is still starting up, **Bitcoin Connection** shows what it is wait
 
 The first time it connects, Start9 Bitcoin UI reads the history of the chain from your node, so the scene's chain fills in gradually. The page shows how far it has got.
 
-### Following a transaction
+### Being told when a transaction is mined
 
-Search for a transaction you just sent and leave it open. When it is mined, the page plays a sound and the browser tab's title starts with "Mined". If your browser blocks the sound, the transaction shows a button to turn it on. The speaker button at the bottom of the page mutes it.
+1. Search for a transaction that is still waiting, or open a link to it.
+2. Press **Notify me when mined**. The page plays the sound once, so you know what to listen for.
+3. Keep the browser tab open. When the transaction is mined, the sound plays and the tab's title starts with "Mined".
 
-This needs Bitcoin's transaction index. Without it, the page can only show transactions that are still waiting, and says so.
+The **Watching** panel lists the transactions you chose and shows which have been mined. Remove one with the **×** beside it. The list is kept in your browser, so another browser or device has its own. If you close the page, nothing plays, but the panel shows what was mined the next time you open it.
+
+Browsers can block sound until you click on a page. The panel says so when that happens; click anywhere to turn the sound on.
+
+This needs Bitcoin's transaction index, fully built. Without it, the button is disabled and the page says why.
 
 ### Opening transactions from your wallet
 
